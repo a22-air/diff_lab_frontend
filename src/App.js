@@ -212,6 +212,12 @@ function App() {
             <button onClick={fetchDiff}>差分表示</button>
             <button onClick={reset}>リセット</button>
           </div>
+          <div style={{ marginTop: "20px" }}>
+            <span style={{ color: "blue" }}>● Aのみ</span>{" "}
+            <span style={{ color: "red" }}>● Bのみ</span>{" "}
+            <span style={{ color: "gray" }}>● 共通</span>{" "}
+            <span style={{ color: "orange" }}>● 位置同じ・サイズ違い</span>
+        </div>
         </div>
 
         <div>
