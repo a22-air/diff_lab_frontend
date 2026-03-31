@@ -1,6 +1,14 @@
 import './App.css';
 import { useState } from "react"
 import DiffControls from "./components/DiffControls";
+import {
+  fetchRingApi,
+  fetchSettingsApi,
+  saveSettingApi,
+  updateSettingApi,
+  deleteSettingApi,
+  fetchRingByItemApi
+} from "./services/api";
 
 function App() {
   const [count, setCount] = useState(8);
@@ -17,64 +25,42 @@ function App() {
   const [id2, setId2] = useState("");
 
   const fetchRing = async () => {
-    const res = await fetch(
-      `http://127.0.0.1:8000/ring?count=${count}&radius=${radius}&ring_radius=${ringRadius}&color=${color}` // このURLにリクエスト送る
-    );
-    const text = await res.text();
+    const text = await fetchRingApi({
+      count,
+      radius,
+      ring_radius: ringRadius,
+      color
+    });
+
     setSvg(text);
   };
 
   const saveData = async () => {
+    const data = {
+      count,
+      radius,
+      ringRadius,
+      color
+    };
+
     if (editId) {
-      // 更新
-      await fetch(`http://127.0.0.1:8000/settings/${editId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          count,
-          radius,
-          ringRadius,
-          color
-        })
-      });
+      await updateSettingApi(editId, data);
     } else {
-      // 新規作成
-      await fetch("http://127.0.0.1:8000/save", { // ここにデータをJSONにして送る
-        method: "POST", // 「サーバーにデータ送ります」宣言
-        headers: { // 「中身はJSONです」って宣言してる
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          count,
-          radius,
-          ringRadius,
-          color
-        })
-      });
+      await saveSettingApi(data);
     }
 
-    setEditId(null); // 編集モード解除
-    fetchSettings(); //再取得
-
+    setEditId(null);
+    fetchSettings();
   };
 
   const fetchSettings = async () => {
-    const res = await fetch("http://127.0.0.1:8000/settings");
-    const data = await res.json();
-
-    console.log("取得データ", data);
-
+    const data = await fetchSettingsApi();
     setSettings(data || []);
   };
 
   const drawFromHistory = async (item) => {
-    const res = await fetch(
-      `http://127.0.0.1:8000/ring?count=${item.count}&radius=${item.radius}&ring_radius=${item.ring_radius}&color=${item.color}`
-    );
+    const text = await fetchRingByItemApi(item);
 
-    const text = await res.text();
     if (!svgA) {
       setSvgA(text);
       setId1(item.id);
@@ -86,11 +72,9 @@ function App() {
 
   const deleteSetting = async (id) => {
     if (!id) return;
-    await fetch(`http://127.0.0.1:8000/settings/${id}`, {
-      method: "DELETE"
-    });
 
-    fetchSettings(); // 再取得して画面更新
+    await deleteSettingApi(id);
+    fetchSettings();
   };
 
   const startEdit = (item) => {
