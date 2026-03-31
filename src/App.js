@@ -1,6 +1,6 @@
 import './App.css';
 import { useState } from "react"
-import DiffControls from "./components/DiffControls";
+import DiffControls from "./components/Diff/DiffControls";
 import {
   fetchRingApi,
   fetchSettingsApi,
@@ -9,6 +9,9 @@ import {
   deleteSettingApi,
   fetchRingByItemApi
 } from "./services/api";
+import RingForm from "./components/RingForm/RingForm";
+import SettingsList from "./components/Settings/SettingsList";
+import SvgViewer from "./components/SVG/SvgViewer";
 
 function App() {
   const [count, setCount] = useState(8);
@@ -105,121 +108,48 @@ function App() {
       <h1>リング円生成アプリ</h1>
       <div style={{ display: "flex", gap: "100px" }}>
         <div>
-          <div>
-            <label>円の数: </label>
-            <input
-              type="number"
-              value={count}
-              onChange={(e) => setCount(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label>円の半径: </label>
-            <input
-              type="number"
-              value={radius}
-              onChange={(e) => setRadius(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label>リング半径: </label>
-            <input
-              type="number"
-              value={ringRadius}
-              onChange={(e) => setRingRadius(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label>色: </label>
-            <input
-              type="text"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-            />
-          </div>
-
-          <button onClick={fetchRing}>生成</button>
-
-          <button onClick={saveData}>
-            {editId ? "更新" : "保存"}
-          </button>
-
+          <RingForm
+            count={count}
+            setCount={setCount}
+            radius={radius}
+            setRadius={setRadius}
+            ringRadius={ringRadius}
+            setRingRadius={setRingRadius}
+            color={color}
+            setColor={setColor}
+            onGenerate={fetchRing}
+            onSave={saveData}
+            editId={editId}
+          />
           <button onClick={fetchSettings}>履歴取得</button>
-
-          <ul>
-            {settings?.map((item) => (
-              <li key={item.id}>
-                id: {item.id} count: {item.count} / radius: {item.radius} / ring: {item.ring_radius} / color: {item.color}
-              </li>
-            ))}
-          </ul>
-
-          <ul>
-            {settings.length === 0 ? (
-              <p>データがありません</p>
-            ) : (
-              settings?.map((item) => (
-                <li key={item.id}>
-
-                  <button onClick={() => drawFromHistory(item)}>
-                    ID:{item.id}を再表示
-                  </button>
-
-                  <button onClick={() => deleteSetting(item.id)}>
-                    削除
-                  </button>
-
-                  <button onClick={() => startEdit(item)}>
-                    編集
-                  </button>
-
-                </li>
-              ))
-            )}
-          </ul>
-          <div>
-            <DiffControls
-              id1={id1}
-              id2={id2}
-              setId1={setId1}
-              setId2={setId2}
-            />
-            <button onClick={reset}>リセット</button>
-            <button onClick={downloadExcel}>Excel出力</button>
-          </div>
-          <div style={{ marginTop: "20px" }}>
-            <span style={{ color: "blue" }}>● Aのみ</span>{" "}
-            <span style={{ color: "red" }}>● Bのみ</span>{" "}
-            <span style={{ color: "gray" }}>● 共通</span>{" "}
-            <span style={{ color: "orange" }}>● 位置同じ・サイズ違い</span>
-        </div>
+          <SettingsList
+            settings={settings}
+            onDraw={drawFromHistory}
+            onDelete={deleteSetting}
+            onEdit={startEdit}
+          />
         </div>
 
         <div>
-          <h3>生成</h3>
-          <div dangerouslySetInnerHTML={{ __html: svg }} />
+          <SvgViewer title="生成" svg={svg} />
         </div>
       </div>
-      {/* 円の表示 */}
 
       <div style={{ display: "flex", gap: "20px" }}>
-        <div>
-          <h3>A</h3>
-          <div dangerouslySetInnerHTML={{ __html: svgA }} />
-        </div>
-
-        <div>
-          <h3>B</h3>
-          <div dangerouslySetInnerHTML={{ __html: svgB }} />
-        </div>
-
-        <div>
-          <h3>差分</h3>
-          <div dangerouslySetInnerHTML={{ __html: diffSvg }} />
-        </div>
+        <SvgViewer title="A" svg={svgA} />
+        <SvgViewer title="B" svg={svgB} />
+      </div>
+      <div>
+          <DiffControls
+            id1={id1}
+            id2={id2}
+            setId1={setId1}
+            setId2={setId2}
+            diffSVG={diffSvg}
+            setDiffSVG={setDiffSvg}
+          />
+          <button onClick={reset}>リセット</button>
+          <button onClick={downloadExcel}>Excel出力</button>
       </div>
     </div>
   );

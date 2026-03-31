@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { useDiff } from "../hooks/useDiff";
+import { useDiff } from "../../hooks/useDiff";
+import SvgViewer from "../SVG/SvgViewer";
 
-export default function DiffPage({ id1, id2, setId1, setId2 }) {
+export default function DiffPage({ id1, id2, setId1, setId2, diffSVG, setDiffSVG }) {
     const { fetchDiff, downloadExcel } = useDiff();
-    const [result, setResult] = useState("");
 
     const handleFetch = async () => {
         const data = await fetchDiff(id1, id2);
-        setResult(data);
+        setDiffSVG(data);
     };
 
     return (
@@ -27,8 +27,13 @@ export default function DiffPage({ id1, id2, setId1, setId2 }) {
             <button onClick={handleFetch}>差分取得</button>
 
             <button onClick={() => downloadExcel(id1, id2)}>Excel出力</button>
-
-            <div dangerouslySetInnerHTML={{ __html: result }} />
+            <div style={{ marginTop: "20px" }}>
+                <span style={{ color: "blue" }}>● Aのみ</span>{" "}
+                <span style={{ color: "red" }}>● Bのみ</span>{" "}
+                <span style={{ color: "gray" }}>● 共通</span>{" "}
+                <span style={{ color: "orange" }}>● 位置同じ・サイズ違い</span>
+            </div>
+            <SvgViewer title="差分" svg={diffSVG} />
         </div>
     );
 }
