@@ -1,5 +1,6 @@
 import './App.css';
 import { useState } from "react"
+import DiffControls from "./components/DiffControls";
 
 function App() {
   const [count, setCount] = useState(8);
@@ -100,14 +101,6 @@ function App() {
     setColor(item.color)
   };
 
-  const fetchDiff = async () => {
-    const res = await fetch(
-      `http://127.0.0.1:8000/diff?id1=${id1}&id2=${id2}`
-    );
-    const text = await res.text();
-    setDiffSvg(text);
-  };
-
   const reset = () => {
     setSvgA("");
     setSvgB("");
@@ -204,19 +197,12 @@ function App() {
             )}
           </ul>
           <div>
-            <input
-              placeholder="ID1"
-              value={id1}
-              onChange={(e) => setId1(e.target.value)}
+            <DiffControls
+              id1={id1}
+              id2={id2}
+              setId1={setId1}
+              setId2={setId2}
             />
-
-            <input
-              placeholder="ID2"
-              value={id2}
-              onChange={(e) => setId2(e.target.value)}
-            />
-
-            <button onClick={fetchDiff}>差分表示</button>
             <button onClick={reset}>リセット</button>
             <button onClick={downloadExcel}>Excel出力</button>
           </div>
