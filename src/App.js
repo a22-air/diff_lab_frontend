@@ -116,6 +116,13 @@ function App() {
     setId2("");
   };
 
+  const downloadExcel = () => {
+  const id1 = 1;
+  const id2 = 2;
+
+  window.open(`/export?id1=${id1}&id2=${id2}`);
+};
+
   return (
     <div style={{ padding: "20px" }}>
       <h1>リング円生成アプリ</h1>
@@ -211,6 +218,7 @@ function App() {
 
             <button onClick={fetchDiff}>差分表示</button>
             <button onClick={reset}>リセット</button>
+            <button onClick={downloadExcel}>Excel出力</button>
           </div>
           <div style={{ marginTop: "20px" }}>
             <span style={{ color: "blue" }}>● Aのみ</span>{" "}
