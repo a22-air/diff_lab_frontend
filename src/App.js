@@ -120,8 +120,10 @@ function App() {
             onGenerate={fetchRing}
             onSave={saveData}
             editId={editId}
+            fetchSettings={fetchSettings}
           />
-          <button onClick={fetchSettings}>履歴取得</button>
+        </div>
+        <div>
           <SettingsList
             settings={settings}
             onDraw={drawFromHistory}
@@ -129,7 +131,6 @@ function App() {
             onEdit={startEdit}
           />
         </div>
-
         <div>
           <SvgViewer title="生成" svg={svg} />
         </div>

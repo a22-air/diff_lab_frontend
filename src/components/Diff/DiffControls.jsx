@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useDiff } from "../../hooks/useDiff";
 import SvgViewer from "../SVG/SvgViewer";
 
